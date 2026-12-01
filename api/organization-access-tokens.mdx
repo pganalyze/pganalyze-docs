@@ -19,7 +19,7 @@ Organization access tokens are not yet available on pganalyze Enterprise Server.
 An organization access token is not tied to any member's account permissions. Its access is determined by the following:
 
 - **The token's scopes**, chosen when the token is created (see [Scopes](#scopes)).
-- **The organization.** The token can access all servers in the organization it was created in, and no other organization.
+- **The organization.** The token's access is limited to all servers in the organization.
 
 An organization access token can read data and, with the Workbook write access scope, create and edit workbooks. It cannot perform actions that require the [Modify](/docs/accounts/permissions#modify), [Billing](/docs/accounts/permissions#billing), [API](/docs/accounts/permissions#api), or [Manage](/docs/accounts/permissions#manage) permissions, such as changing settings, viewing API keys, or managing members. It also cannot create or revoke access tokens, and has no access to data that only applies to a person, such as user profile details or OAuth authorizations.
 
