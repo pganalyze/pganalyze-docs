@@ -17,7 +17,7 @@ Requests to the pganalyze [GraphQL API](/docs/api) and the [MCP server](/docs/mc
 
 Use a personal access token when a script, agent, or CI job should act on your behalf with only the access it needs. Because a personal access token belongs to you, it can never see more than you can: if you only have access to certain servers, the token has the same restriction, and it stops working if you leave the organization.
 
-Use an organization access token for shared automation that should not depend on any one member, such as a team's CI pipeline. It keeps working when the member who created it leaves the organization, and only members with the [Manage permission](/docs/accounts/permissions#manage) can create or revoke it.
+Use an organization access token for shared automation that should not depend on any one member, such as a team's CI pipeline. It keeps working when the member who created it leaves the organization, so consider revoking it and creating a new one as part of that member's off-boarding. Only members with the [Manage permission](/docs/accounts/permissions#manage) can create or revoke it.
 
 Use OAuth when you connect an interactive MCP client. The client opens the authorization flow in your browser, so there is no token to copy or store.
 
