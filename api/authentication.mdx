@@ -15,6 +15,8 @@ Requests to the pganalyze [GraphQL API](/docs/api) and the [MCP server](/docs/mc
 | [OAuth](/docs/mcp#oauth-recommended) | You, within one organization | Your account permissions, limited further by the [scopes](#scopes) you pick | MCP server |
 | [API key](/docs/api/create-api-key) | The organization | Read, or read-write (pganalyze Enterprise Server) | GraphQL API, MCP server |
 
+**Read API keys are deprecated** on pganalyze: new ones can no longer be created, and existing read API keys stop working on **June 30, 2027**. Move scripts and integrations that use one to a personal or organization access token before then. Collector API keys, and API keys on pganalyze Enterprise Server, are not affected.
+
 Use a personal access token when a script, agent, or CI job should act on your behalf with only the access it needs. Because a personal access token belongs to you, it can never see more than you can: if you only have access to certain servers, the token has the same restriction, and it stops working if you leave the organization.
 
 Use an organization access token for shared automation that should not depend on any one member, such as a team's CI pipeline. It keeps working when the member who created it leaves the organization, so consider revoking it and creating a new one as part of that member's off-boarding. Only members with the [Manage permission](/docs/accounts/permissions#manage) can create or revoke it.
