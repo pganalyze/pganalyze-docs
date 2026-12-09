@@ -4,11 +4,15 @@ backlink_href: /docs/api/authentication
 backlink_title: 'API Authentication'
 ---
 
-An API key is scoped to your organization rather than to a person. To act on your own behalf with only the scopes you need, use a [personal access token](/docs/api/personal-access-tokens) (early access) instead. See [Authentication](/docs/api/authentication) to compare the options.
+An API key is scoped to your organization rather than to a person. To act on your own behalf with only the scopes you need, use a [personal access token](/docs/api/personal-access-tokens) instead. See [Authentication](/docs/api/authentication) to compare the options.
+
+On pganalyze (app.pganalyze.com), new read API keys can no longer be created. For API and MCP server access, create a [personal access token](/docs/api/personal-access-tokens) or an [organization access token](/docs/api/organization-access-tokens) instead. Existing read API keys keep working, and you can still revoke them on the API Access page. Collector API keys are unchanged.
+
+On pganalyze Enterprise Server, where access tokens are not yet available, read and read-write API keys work as before.
 
 ## Create an API token
 
-First, start by going to the API Access page for your organization, and creating a new read API key:
+On pganalyze Enterprise Server, go to the API Access page for your organization and create a new read API key:
 
 ![](api_keys.png)
 

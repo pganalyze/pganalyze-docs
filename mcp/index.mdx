@@ -98,7 +98,7 @@ Since API key authentication does not require interactive authorization, it is s
 
 ### Personal access token
 
-Like an API key, a [personal access token](/docs/api/personal-access-tokens) (early access) does not require interactive authorization. Unlike an API key, it authenticates as you, with the same scopes as OAuth, so it can be limited to only the access it needs.
+Like an API key, a [personal access token](/docs/api/personal-access-tokens) does not require interactive authorization. Unlike an API key, it authenticates as you, with the same scopes as OAuth, so it can be limited to only the access it needs.
 
 Pass the token as a Bearer token in the `Authorization` header. For example, with Claude Code:
 
@@ -110,7 +110,7 @@ claude mcp add --transport http \
 
 ### Organization access token
 
-An [organization access token](/docs/api/organization-access-tokens) (early access) is configured the same way as a personal access token, but authenticates as your organization rather than as a member. It can access all servers in the organization, limited by the scopes chosen when it was created, and keeps working when the member who created it leaves. Use it for shared automation, such as a team's CI pipeline.
+An [organization access token](/docs/api/organization-access-tokens) is configured the same way as a personal access token, but authenticates as your organization rather than as a member. It can access all servers in the organization, limited by the scopes chosen when it was created, and keeps working when the member who created it leaves. Use it for shared automation, such as a team's CI pipeline.
 
 ## Rate limiting
 
