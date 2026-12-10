@@ -6,27 +6,33 @@ backlink_title: 'API Authentication'
 
 An API key is scoped to your organization rather than to a person. To act on your own behalf with only the scopes you need, use a [personal access token](/docs/api/personal-access-tokens) instead. See [Authentication](/docs/api/authentication) to compare the options.
 
-On pganalyze (app.pganalyze.com), read API keys are deprecated: new ones can no longer be created, and existing read API keys stop working on June 30, 2027. For API and MCP server access, create a [personal access token](/docs/api/personal-access-tokens) or an [organization access token](/docs/api/organization-access-tokens) instead. Until then, existing read API keys keep working, and you can still revoke them on the API Access page. Collector API keys are unchanged.
+On pganalyze (app.pganalyze.com), read API keys are deprecated: new ones can no longer be created, and existing read API keys stop working on June 30, 2027. Until then, existing read API keys keep working, and you can revoke them on the API Access page. For API and MCP server access, create a [personal access token](/docs/api/personal-access-tokens) or an [organization access token](/docs/api/organization-access-tokens) instead. Collector API keys are unchanged.
 
-On pganalyze Enterprise Server, where access tokens are not yet available, read and read-write API keys work as before.
+## Creating an API key (pganalyze Enterprise Server)
 
-## Create an API token
+On pganalyze Enterprise Server, where access tokens are not yet available, you can still create read and read-write API keys.
 
-On pganalyze Enterprise Server, go to the API Access page for your organization and create a new read API key:
+Creating, viewing, and revoking API keys requires the [API permission](/docs/accounts/permissions#api). Read-write API keys also require the [Manage permission](/docs/accounts/permissions#manage).
 
-![](api_keys.png)
+1. Go to **Settings > API Access** for your organization.
+2. Click **Create API Key**.
+3. Choose the access type:
+   - **Read API Key**: read-only access to the GraphQL API.
+   - **Read-Write API Key**: read access, plus [mutations](/docs/api/mutations) such as changing settings.
+4. Optionally, enter a name that tells you where the key is used.
+5. Click **Create new API Key**.
 
-You now have a separate read-only API token that can be used for requests to our GraphQL API.
+![Create New API Key dialog on the API Access settings page](api_keys.png)
 
-## Making API requests
+## Using an API key
 
-You can make API requests to our GraphQL API endpoint like this:
+Pass the API key in the `Authorization` header. For example, to fetch query statistics from the GraphQL API:
 
 ```bash
 curl -XPOST -H 'Authorization: Token XXXXXXX' -F 'query=query { getQueryStats(databaseId: 12345) { id, queryUrl, truncatedQuery, statementTypes, tableNames, totalCalls, avgTime, bufferHitRatio, pctOfTotal } }' https://app.pganalyze.com/graphql
 ```
 
-Note that you'll need to replace `XXXXXXX` with your API key, and `12345` with the correct database ID.
+Note that you'll need to replace `XXXXXXX` with your API key, and `12345` with the correct database ID. On pganalyze Enterprise Server, replace `app.pganalyze.com` with the hostname of your installation.
 
 Formatted more readable, the query parameter has to look like this:
 
@@ -74,13 +80,3 @@ The result will be a JSON document that looks like this:
   }
 }
 ```
-
-## Creating a read-write API token (pganalyze Enterprise Server)
-
-In order to create a read-write API token for use with pganalyze Enterprise Server,
-make sure you run at least the [2019.04.1](/docs/enterprise/releases/2019-04-1)
-and then use the "Create new API Key" button with "Read-Write API Key" type.
-
-You should then see the new key marked as read-write in the UI:
-
-![](api_keys_read_write.png)
