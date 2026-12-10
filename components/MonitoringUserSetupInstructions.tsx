@@ -47,8 +47,7 @@ DROP FUNCTION IF EXISTS pganalyze.get_column_stats;
 CREATE FUNCTION pganalyze.get_column_stats() RETURNS TABLE(
   schemaname name, tablename name, attname name, inherited bool, null_frac real, avg_width int, n_distinct real, correlation real
 ) AS $$
-  /* pganalyze-collector */
-  SELECT schemaname, tablename, attname, inherited, null_frac, avg_width, n_distinct, correlation
+  SELECT /* pganalyze-collector */ schemaname, tablename, attname, inherited, null_frac, avg_width, n_distinct, correlation
   FROM pg_catalog.pg_stats
   WHERE schemaname NOT IN ('pg_catalog', 'information_schema') AND tablename <> 'pg_subscription';
 $$ LANGUAGE sql VOLATILE SECURITY DEFINER;
@@ -60,7 +59,7 @@ CREATE FUNCTION pganalyze.get_relation_stats_ext() RETURNS TABLE(
   most_common_val_nulls boolean[], most_common_freqs float8[], most_common_base_freqs float8[]
 ) AS
 $$
-  /* pganalyze-collector */ SELECT statistics_schemaname::text, statistics_name::text,
+  SELECT /* pganalyze-collector */ statistics_schemaname::text, statistics_name::text,
   (row_to_json(se.*)::jsonb ->> 'inherited')::boolean AS inherited, n_distinct, dependencies,
   most_common_val_nulls, most_common_freqs, most_common_base_freqs
   FROM pg_catalog.pg_stats_ext se
@@ -97,8 +96,7 @@ DROP FUNCTION IF EXISTS pganalyze.get_column_stats;
 CREATE FUNCTION pganalyze.get_column_stats() RETURNS TABLE(
   schemaname name, tablename name, attname name, inherited bool, null_frac real, avg_width int, n_distinct real, correlation real
 ) AS $$
-  /* pganalyze-collector */
-  SELECT schemaname, tablename, attname, inherited, null_frac, avg_width, n_distinct, correlation
+  SELECT /* pganalyze-collector */ schemaname, tablename, attname, inherited, null_frac, avg_width, n_distinct, correlation
   FROM pg_catalog.pg_stats
   WHERE schemaname NOT IN ('pg_catalog', 'information_schema') AND tablename <> 'pg_subscription';
 $$ LANGUAGE sql VOLATILE SECURITY DEFINER;`}
@@ -134,7 +132,7 @@ CREATE FUNCTION pganalyze.get_relation_stats_ext() RETURNS TABLE(
   most_common_val_nulls boolean[], most_common_freqs float8[], most_common_base_freqs float8[]
 ) AS
 $$
-  /* pganalyze-collector */ SELECT statistics_schemaname::text, statistics_name::text,
+  SELECT /* pganalyze-collector */ statistics_schemaname::text, statistics_name::text,
   (row_to_json(se.*)::jsonb ->> 'inherited')::boolean AS inherited, n_distinct, dependencies,
   most_common_val_nulls, most_common_freqs, most_common_base_freqs
   FROM pg_catalog.pg_stats_ext se
@@ -245,7 +243,7 @@ GRANT USAGE ON SCHEMA public TO pganalyze;
 ${noPgMonitor ? `
 CREATE OR REPLACE FUNCTION pganalyze.get_stat_replication() RETURNS SETOF pg_stat_replication AS
 $$
-  /* pganalyze-collector */ SELECT * FROM pg_catalog.pg_stat_replication;
+  SELECT /* pganalyze-collector */ * FROM pg_catalog.pg_stat_replication;
 $$ LANGUAGE sql VOLATILE SECURITY DEFINER;` : ''}`}
       </CodeBlock>
       <p>
@@ -254,7 +252,7 @@ $$ LANGUAGE sql VOLATILE SECURITY DEFINER;` : ''}`}
       <CodeBlock language="sql">
       {`CREATE OR REPLACE FUNCTION pganalyze.reset_stat_statements() RETURNS SETOF void AS
 $$
-  /* pganalyze-collector */ SELECT * FROM public.pg_stat_statements_reset();
+  SELECT /* pganalyze-collector */ * FROM public.pg_stat_statements_reset();
 $$ LANGUAGE sql VOLATILE SECURITY DEFINER;`}
       </CodeBlock>
     </>
@@ -279,7 +277,7 @@ GRANT USAGE ON SCHEMA public TO "${username}";`}
       <CodeBlock language="sql">
       {`CREATE OR REPLACE FUNCTION pganalyze.reset_stat_statements() RETURNS SETOF void AS
 $$
-  /* pganalyze-collector */ SELECT * FROM public.pg_stat_statements_reset();
+  SELECT /* pganalyze-collector */ * FROM public.pg_stat_statements_reset();
 $$ LANGUAGE sql VOLATILE SECURITY DEFINER;`}
       </CodeBlock>
     </>
