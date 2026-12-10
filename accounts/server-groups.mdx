@@ -4,7 +4,7 @@ backlink_href: /docs/accounts
 backlink_title: 'Account Management'
 ---
 
-A server group lets you navigate a set of servers as a single unit. You see Dashboard and Query Performance aggregated across every member, and you can scope roles to a group so people in your organization see exactly what they own.
+A server group lets you navigate a set of servers as a single unit. You see Dashboard, Query Performance, and Alerts & Check-Up aggregated across every member, and you can scope roles to a group so people in your organization see exactly what they own.
 
 There are server groups, which you create yourself, and clusters, which come from your infrastructure. Both types are defined below.
 
@@ -35,6 +35,7 @@ Clusters and server groups both support:
 * [Dashboard](#server-groups-dashboard), with issue counts rolled up per member
 * [Query Performance](#query-performance), grouped by database name, with the same query merged into one row across members
 * [Workbooks](/docs/workbooks), with query tuning scoped to the group's servers
+* [Alerts & Check-Up](#alerts--check-up), with issues rolled up from every member
 * [Permissions](#permissions), where you can scope roles to a particular group and assign members to mirror your org chart
 
 Features that operate on a single server land you on a default member instead. For a cluster that is the primary. For a server group it is the oldest member.
@@ -106,15 +107,18 @@ The Server Groups page shows everything in your organization. Groups are expande
 
 Pick a database group to see its queries. A query that runs on several members appears once, with stats combined across every member that runs it. See [Group-Wide Query Performance](/docs/query-performance#group-wide-query-performance) for how merged queries, outliers, and the query page work.
 
+## Alerts & Check-Up
+
+[Alerts & Check-Up](/docs/checks) works across a group. With a group selected, the Summary Report lists every check with issue counts combined across members, and each check's page lists the group's triggered, acknowledged, and resolved issues. Each issue still belongs to one server, so opening an issue takes you to its page under that server or database.
+
+Alert rules and their destinations are still set per server or for the whole organization, so the Configure, Alert Rules, and Alert Destinations tabs are not shown for a group.
+
 ## Navigation
 
-The Server dropdown in the header has a Clusters section and a Server Groups section above your standalone servers, and each group lists its members. Selecting a group takes you to the Server Groups Dashboard or group-wide Query Performance.
+The Server dropdown in the header has a Clusters section and a Server Groups section above your standalone servers, and each group lists its members. Selecting a group takes you to the Server Groups Dashboard, group-wide Query Performance, or group-wide Alerts & Check-Up.
 
 ![Clusters and Server Groups in the Server dropdown](servergroup_dropdown_v2.png)
 
 ## Coming Soon
 
-We are actively working on:
-
-* Combining the All Servers and All Server Groups dashboards into a single view
-* Alerts & Check-Up across a group, so it reports its own status rather than only its members'
+We are actively working on combining the All Servers and All Server Groups dashboards into a single view, and on alert rules that target a server group.
