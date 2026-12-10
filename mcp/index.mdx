@@ -70,7 +70,7 @@ If you're using an MCP client hosted on the web (instead of running locally) the
 
 ## Authentication
 
-The MCP server supports four authentication methods: **OAuth**, an **API key**, a **personal access token**, or an **organization access token**. The OAuth method opens an authorization flow in your browser. The others are added to your MCP client's configuration. See [API Authentication](/docs/api/authentication) for a comparison.
+The MCP server supports four authentication methods: **OAuth**, a **personal access token**, an **organization access token**, or an **API key**. The OAuth method opens an authorization flow in your browser. The others are added to your MCP client's configuration. See [API Authentication](/docs/api/authentication) for a comparison.
 
 ### OAuth (recommended)
 
@@ -80,25 +80,9 @@ When you first connect, your MCP client will open an OAuth authorization flow th
 
 Access is further limited by your account permissions. For example, if you can only view certain servers, the MCP server will have the same restriction.
 
-### API key
-
-As an alternative to OAuth, you can authenticate using a pganalyze read API key. This gives full read access to your account data, equivalent to granting the "Full read access" OAuth permission. It does not grant write access: the [Workbooks tools](#optimizing-queries-with-workbooks) are only available through OAuth or a personal access token with workbook write access.
-
-To use API key authentication, first [create an API key](/docs/api/create-api-key), then configure your MCP client to pass the key as a Bearer token in the `Authorization` header. For example, with Claude Code:
-
-```bash
-claude mcp add --transport http \
-  pganalyze https://app.pganalyze.com/mcp \
-  -H "Authorization: Bearer YOUR_API_KEY"
-```
-
-The exact configuration for other MCP clients depends on how they support custom headers. Refer to your client's documentation for details.
-
-Since API key authentication does not require interactive authorization, it is suited for scenarios where OAuth is impractical, for example, automated background agents, CI/CD pipelines, or other programmatic integrations that run without user interaction.
-
 ### Personal access token
 
-Like an API key, a [personal access token](/docs/api/personal-access-tokens) (early access) does not require interactive authorization. Unlike an API key, it authenticates as you, with the same scopes as OAuth, so it can be limited to only the access it needs.
+A [personal access token](/docs/api/personal-access-tokens) authenticates as you, with the same [scopes](/docs/api/authentication#scopes) as OAuth, so it can be limited to only the access it needs. Since it does not require interactive authorization, it is suited for scenarios where OAuth is impractical, for example, background agents or scripts that run without user interaction.
 
 Pass the token as a Bearer token in the `Authorization` header. For example, with Claude Code:
 
@@ -108,9 +92,17 @@ claude mcp add --transport http \
   -H "Authorization: Bearer pgat_XXXXXXX"
 ```
 
+The exact configuration for other MCP clients depends on how they support custom headers. Refer to your client's documentation for details.
+
 ### Organization access token
 
-An [organization access token](/docs/api/organization-access-tokens) (early access) is configured the same way as a personal access token, but authenticates as your organization rather than as a member. It can access all servers in the organization, limited by the scopes chosen when it was created, and keeps working when the member who created it leaves. Use it for shared automation, such as a team's CI pipeline.
+An [organization access token](/docs/api/organization-access-tokens) is configured the same way as a personal access token, but authenticates as your organization rather than as a member. It can access all servers in the organization, limited by the scopes chosen when it was created, and keeps working when the member who created it leaves. Use it for shared automation, such as a team's CI pipeline.
+
+### API key (deprecated)
+
+Read API keys are deprecated on pganalyze: new ones can no longer be created, and existing read API keys stop working on June 30, 2027. Move to a personal access token or an organization access token before then. See [API keys](/docs/api/create-api-key) for details.
+
+Until then, an existing read API key can be passed as a Bearer token in the `Authorization` header, the same way as an access token. It gives full read access to your account data, equivalent to the Full read access scope, but no write access, so the [Workbooks tools](#optimizing-queries-with-workbooks) are not available with it.
 
 ## Rate limiting
 
