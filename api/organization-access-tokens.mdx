@@ -4,10 +4,6 @@ backlink_href: /docs/api/authentication
 backlink_title: 'API Authentication'
 ---
 
-import DocsEarlyAccessFeature from '../components/DocsEarlyAccessFeature'
-
-<DocsEarlyAccessFeature feature="Organization access tokens" />
-
 An organization access token lets a script, agent, or CI job call the pganalyze [GraphQL API](/docs/api) or [MCP server](/docs/mcp) on behalf of your organization, rather than on behalf of a member. The token belongs to the organization and carries only the scopes chosen when it was created, so it keeps working when the person who created it leaves the organization. That person may still have a copy of the token, so when a member leaves, consider [revoking the token and creating a new one](#revoking-an-organization-access-token) as part of their off-boarding.
 
 Use an organization access token for shared automation, such as a CI pipeline or a background agent that a team relies on. To act as yourself, with your own account permissions, use a [personal access token](/docs/api/personal-access-tokens) instead. See [Authentication](/docs/api/authentication) to compare the options.
