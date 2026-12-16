@@ -1,0 +1,22 @@
+---
+title: '2025.03.8 Release'
+backlink_href: /docs/enterprise/releases
+backlink_title: 'pganalyze Enterprise Server: Release Changelog'
+---
+
+**Docker tag:** `quay.io/pganalyze/enterprise:v2025.03.8`
+
+## Notes
+
+- This is a patch release on top of **[2025.03.0](2025-03-0)**, **[2025.03.1](2025-03-1)**, **[2025.03.2](2025-03-2)**, **[2025.03.3](2025-03-3)**, **[2025.03.4](2025-03-4)**, **[2025.03.5](2025-03-5)**, **[2025.03.6](2025-03-6)** and **[2025.03.7](2025-03-7)**
+  - This release does not have any new database migrations, and is easy to apply (or rollback)
+  - If you're upgrading from a release before [2025.03.0](2025-03-0), be sure to read those release notes,
+    and follow the [recommended upgrade steps](/docs/enterprise/upgrade)
+- This release contains important security fixes. We recommend all installations upgrade.
+- Certain features are disabled and no longer available on the 2025.03 release series {/* 6510 and 6531 */}
+  - To continue using all features, upgrade to [2026.08.3](2026-08-3)
+
+
+## Security
+
+* Application security fixes {/* 6448, 6476, 6522, 6527, 6546 and 6548 */}

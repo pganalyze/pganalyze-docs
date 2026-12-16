@@ -1,0 +1,36 @@
+---
+title: '2026.05.3 Release'
+backlink_href: /docs/enterprise/releases
+backlink_title: 'pganalyze Enterprise Server: Release Changelog'
+---
+
+**Docker tag:** `quay.io/pganalyze/enterprise:v2026.05.3`
+
+## Notes
+
+- This is a patch release on top of **[2026.05.0](2026-05-0)**, **[2026.05.1](2026-05-1)** and **[2026.05.2](2026-05-2)**
+  - This release does not have any new database migrations, and is easy to apply (or rollback)
+  - If you're upgrading from a release before [2026.05.0](2026-05-0), be sure to read those release notes,
+    and follow the [recommended upgrade steps](/docs/enterprise/upgrade)
+- This release contains important security fixes. We recommend all installations upgrade.
+- This release puts additional safety measures in place using seccomp filters {/* 6066 and 6517 */}
+  - These rely on the container being run without restrictions on privilege escalation (e.g. `allowPrivilegeEscalation: false`
+    on Kubernetes, or the `no-new-privileges` option on Docker), and without additional supplementary groups (e.g.
+    `fsGroup` or `supplementalGroups` on Kubernetes). No changes are needed when running the container with the default
+    settings of Docker, Amazon ECS or Kubernetes.
+  - If your installation uses such restrictions, please reach out to pganalyze support before upgrading
+
+
+## Bugfixes and other improvements
+
+* Index Advisor:
+  - Fix errors on partitioned tables where the parent table has dropped columns, and for queries that reference other
+    tables in subqueries {/* 6269 */}
+  - Enforce the runtime limit while generating index candidates {/* 6274 */}
+* Query Analysis: Fix an error that could occur when analyzing several queries in a row {/* 6111 */}
+
+
+## Security
+
+* Application security fixes {/* 6427, 6448, 6476, 6495, 6522, 6527, 6546 and 6548 */}
+* Additional safety measures are in place using seccomp filters {/* 6066, 6513, 6517, 6519, 6529, 6532 and 6534 */}
