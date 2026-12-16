@@ -1,0 +1,74 @@
+---
+title: '2026.08.3 Release'
+backlink_href: /docs/enterprise/releases
+backlink_title: 'pganalyze Enterprise Server: Release Changelog'
+---
+
+**Docker tag:** `quay.io/pganalyze/enterprise:v2026.08.3`
+
+## Notes
+
+- This is a patch release on top of **[2026.08.0](2026-08-0)**, **[2026.08.1](2026-08-1)** and **[2026.08.2](2026-08-2)**
+  - This release does not have any new database migrations, and is easy to apply (or rollback)
+  - If you're upgrading from a release before [2026.08.0](2026-08-0), be sure to read those release notes,
+    and follow the [recommended upgrade steps](/docs/enterprise/upgrade)
+- This release contains important security fixes. We recommend all installations upgrade.
+- This release puts additional safety measures in place using seccomp filters {/* 6517 */}
+  - These rely on the container being run without restrictions on privilege escalation (e.g. `allowPrivilegeEscalation: false`
+    on Kubernetes, or the `no-new-privileges` option on Docker), and without additional supplementary groups (e.g.
+    `fsGroup` or `supplementalGroups` on Kubernetes). No changes are needed when running the container with the default
+    settings of Docker, Amazon ECS or Kubernetes.
+  - If your installation uses such restrictions, please reach out to pganalyze support before upgrading
+- The base image is updated to Ubuntu 26.04 {/* 6543 */}
+- The combined image (`v2026.08.3`) is now based on plain Ubuntu {/* 6536 */}
+  - It no longer uses the Phusion base image, and can now also be started as the `app` user instead of `root`
+  - The integrated Redis is replaced by Valkey, which now only accepts connections from the application through a Unix
+    socket. If you mount a volume at `/var/lib/redis` it will continue to be used. Setting `REDIS_URL` to an external
+    server continues to work, and the integrated Valkey is then not started.
+  - If you start the container with a custom command, note that the command is now `combined`. The previous
+    `/sbin/my_init` continues to be accepted.
+  - The locale inside the container is now `C.UTF-8` instead of `en_US.UTF-8`
+- HTTPS: The DHE cipher suites for TLS 1.2 are no longer offered. Clients that support these also support the ECDHE
+  cipher suites, which remain available. {/* 6543 */}
+
+
+## Features
+
+* Update combined collector from v0.76.0 to [v0.77.0](https://github.com/pganalyze/collector/blob/main/CHANGELOG.md#0770------2026-11-25) {/* 6551 */}
+  - This includes security fixes in the collector, see the collector changelog for details
+  - The collector now requires Postgres 12 or newer on monitored servers
+* Workbooks Collector Workflow: Respect the collector's `workbooks_explain_analyze` setting {/* 6439 */}
+  - When set to `disable`, pganalyze shows that EXPLAIN ANALYZE runs are disabled in the collector configuration,
+    instead of offering to run them
+  - When set to `allow_no_version_check`, the Postgres minor version check introduced in [2026.08.2](2026-08-2) is
+    skipped for that server
+* Add `SSL_PROTOCOLS` setting to restrict the TLS versions accepted for HTTPS {/* 6543 */}
+  - The default continues to be TLS 1.2 and 1.3. Set this to `TLSv1.3` to refuse TLS 1.2 clients.
+* HTTPS: Offer post-quantum key exchange (X25519MLKEM768) to clients that support it {/* 6543 */}
+
+
+## Bugfixes and other improvements
+
+* Index Advisor: Fix errors on partitioned tables where the parent table has dropped columns, and for queries that
+  reference other tables in subqueries {/* 6269 */}
+* Query Analysis: Analyze a query when it is viewed for the first time, if it was not analyzed yet {/* 6544 */}
+  - Previously the Index Advisor tab showed "No scans found in this query" for such queries
+* Workbooks: Fix bind parameters in `IN` lists being turned into `NULL` arrays {/* 6429 */}
+* Fix parsing of timestamps entered in 12 hour format {/* 6497 */}
+* Weekly reports: Fix the 7 day trend comparing against an understated previous week {/* 6538 */}
+* Server Groups: Don't create a server group for servers that report an empty cluster ID {/* 6490 */}
+* Replace non-breaking spaces in the app that could end up in copied text {/* 6541 */}
+
+
+## Security
+
+* Application security fixes {/* 6427, 6448, 6476, 6495, 6522, 6526, 6527, 6545, 6546 and 6548 */}
+* Additional safety measures are in place using seccomp filters {/* 6513, 6517, 6519, 6529, 6532 and 6534 */}
+* Update Docker images to Ubuntu 26.04, with OpenSSL 3.5 and nginx 1.28 {/* 6543 */}
+* Routine security updates to packages in the base image and library dependencies
+* Updates dependencies for security issues that might have been flagged by scanners, but are not exploitable in our assessment
+
+
+## GraphQL API changes
+
+* Add `explain_analyze_disabled` status to the Workbooks Collector Workflow status {/* 6439 */}
