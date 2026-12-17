@@ -1,0 +1,121 @@
+---
+title: Collector stopped reporting
+backlink_href: /docs/install/troubleshooting
+backlink_title: 'Installation Troubleshooting'
+---
+
+If pganalyze shows that a server has stopped reporting data, or a "No recent data" warning appears for it,
+the collector is no longer successfully sending snapshots. The steps below help you find out why.
+Work through them in order, as each one narrows down the cause.
+
+## Step 1: Find where the collector is running
+
+The commands you need depend on how the collector was installed. If you are not sure, check with
+whoever set up pganalyze, or look at the [installation guide](/docs/install) for your platform.
+
+| Installation | Where it runs |
+| --- | --- |
+| Package (deb/rpm) | A systemd service named `pganalyze-collector` on a VM or the database host |
+| Docker | A container started from the `quay.io/pganalyze/collector` image |
+| Kubernetes (including Amazon EKS, Azure AKS, GCP GKS) | A pod created by the collector Deployment |
+| Amazon ECS | A task in an ECS service, with logs in CloudWatch Logs |
+| Heroku | An app that runs the collector, named like `pganalyze-collector-...` |
+
+Note that one collector can monitor several databases. If only some servers stopped reporting,
+the problem is likely specific to those databases rather than the collector itself.
+
+## Step 2: Check the collector logs
+
+If the collector was running at some point, its logs are almost always the fastest way to find out what changed.
+
+| Installation | View logs |
+| --- | --- |
+| Package | `sudo journalctl -u pganalyze-collector -n 200` |
+| Docker | `docker logs <container name>` |
+| Kubernetes | `kubectl logs <pod name>` |
+| Amazon ECS | Read the log stream in CloudWatch Logs (for example `aws logs get-log-events`) |
+| Heroku | `heroku logs -a <collector app name> -t` |
+
+Look at the most recent lines first. Lines that start with `E` are errors, and lines that start with `W` are
+warnings. A healthy collector regularly logs successful submissions:
+
+```text
+I [server1] Submitted compact snapshots successfully: 6 activity, 2 logs
+I [server1] Submitted full snapshot successfully
+```
+
+Look for the point where these stopped, and for the first error after it. Errors that repeat on every snapshot
+usually describe the cause directly. If the logs are empty or have not been updated recently, the collector is
+probably not running, which is what the next step checks.
+
+## Step 3: Verify whether the collector is running
+
+| Installation | Check that it is running | Restart |
+| --- | --- | --- |
+| Package | `sudo systemctl status pganalyze-collector` | `sudo systemctl restart pganalyze-collector` |
+| Docker | `docker ps` (look for the collector container) | `docker restart <container name>` |
+| Kubernetes | `kubectl get pods` (status should be `Running`) | `kubectl rollout restart deployment/<deployment name>` |
+| Amazon ECS | Check that the service has a running task | Force a new deployment of the service |
+| Heroku | `heroku ps -a <collector app name>` | `heroku ps:restart -a <collector app name>` |
+
+If the collector is not running, start it. If it keeps stopping, see
+[Collector crashes](/docs/install/troubleshooting/collector-crash), as running out of memory is the most
+common reason. A container with many restarts, or a service in a `failed` state, is a sign of this.
+
+## Step 4: Run a test on the failing server
+
+If the collector is running but the logs do not explain the problem, run the collector's test command.
+It connects to the database, collects a snapshot, and reports any problems it finds.
+
+It is easiest to test one of the servers that does not have data reporting by using the `--test-section` switch,
+passing in the name of its section in the configuration file (for example `[server1]` in `/etc/pganalyze-collector.conf`):
+
+```bash
+sudo pganalyze-collector --test --test-section=server1
+```
+
+Add `--verbose` to get more detail about any errors. By default a test also reloads the running collector
+when it succeeds. Add `--no-reload` if you do not want that.
+
+If you configure the collector with environment variables instead of a configuration file (Docker, Kubernetes,
+ECS and Heroku), there is only one server, so run the test without a section:
+
+| Installation | Test command |
+| --- | --- |
+| Docker | `docker run --env-file pganalyze_collector.env quay.io/pganalyze/collector:stable test` |
+| Kubernetes | `kubectl exec <pod name> -- /home/pganalyze/docker-entrypoint.sh test` |
+| Heroku | `heroku run -a <collector app name> -- collector --test` |
+
+For Amazon ECS, run the container as a one-off task with the command `test`.
+
+### If the test reports errors
+
+Fix the reported error, then restart the collector (see step 3) so it picks up the change.
+Common causes include:
+
+* **Connection errors** (timeouts, "connection refused", or "no pg_hba.conf entry"): the database
+  hostname changed, a firewall or security group no longer allows the collector, or the database
+  was moved or failed over.
+* **Database Authentication or Privilege errors**: the pganalyze monitoring user does not have the correct password or `pg_monitor` predefined role.
+* **API key errors**: the API key is wrong, was deleted, or the API_BASE_URL environment variable is not set correctly for pganalyze Enterprise installations.
+* **Network errors when sending data**: the collector cannot reach the pganalyze API, for example after a proxy or egress rule change.
+
+### If the test succeeds
+
+A successful test means the collector can reach the database and submit data, so it should be able to report again.
+Make sure the collector is running (step 3), then allow time for data to appear. The collector sends data on a fixed
+schedule (see [Data collection and snapshot submission frequency](/docs/collector#data-collection-and-snapshot-submission-frequency)):
+
+* **Connection data** (from `pg_stat_activity`) is sent every 10 seconds, so it is the first thing to show up again.
+* **Query statistics and other metrics** are recorded every minute, however, they are processed for display in a full snapshot every 10 minutes (at the 10-minute marks of each hour).
+* **The server only shows as healthy ("green") after the next full snapshot** has been received. Seeing connection
+  data but no green status for a few minutes is expected.
+
+## Still not reporting?
+
+If you have followed these steps and the server still shows no data, please [contact us](/contact) and include:
+
+* How the collector is installed (package, Docker, Kubernetes, and so on)
+* The collector version (`pganalyze-collector --version`, or the image tag)
+* The output of the test command
+* The last 100 to 200 lines of the collector's logs
