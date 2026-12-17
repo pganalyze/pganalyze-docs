@@ -87,6 +87,20 @@ db_use_iam_auth=true`}
 
 If you are using Google AlloyDB, do not specify `gcp_cloudsql_instance_id`, but instead specify `gcp_alloydb_cluster_id` (set to the name of the cluster) and `gcp_alloydb_instance_id` (set to the instance name within the cluster).
 
+### Resource tags
+
+Starting with version 0.78.0, the collector reads the labels on your instance and shows them in pganalyze as server tags, which you can use in [server group match rules](/docs/accounts/server-groups#match-rules). It uses the project and instance IDs above to look up the instance. For AlloyDB this also requires `gcp_region`.
+
+Only labels on the instance are read. Labels on an AlloyDB cluster and Google Cloud Resource Manager tags are not used. To set labels on a Cloud SQL instance, see [Label instances](https://cloud.google.com/sql/docs/postgres/label-instance). For AlloyDB, use the gcloud CLI:
+
+```bash
+gcloud alloydb instances update INSTANCE_ID \
+  --cluster=CLUSTER_ID --region=REGION \
+  --update-labels=env=staging,team=data
+```
+
+The collector needs the `cloudsql.instances.get` (Cloud SQL) or `alloydb.instances.get` (AlloyDB) permission. The IAM Authentication roles from Step 1 already include it. Otherwise, grant the `roles/cloudsql.viewer` or `roles/alloydb.viewer` role to the service account the collector uses. If the permission is missing, the collector logs a warning that names it and all other monitoring continues. Restart the collector after granting the role.
+
 ## Testing the new configuration
 
 Run the following to make sure the configuration works:
