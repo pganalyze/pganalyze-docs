@@ -106,7 +106,12 @@ Until then, an existing read API key can be passed as a Bearer token in the `Aut
 
 ## Rate limiting
 
-During the preview, the MCP server is limited to 100 requests per [billable server](/docs/accounts/billing) per hour per organization, regardless of authentication method. If you exceed this limit, requests will be rejected until the quota gradually refills over time. This limit may be adjusted as we learn more about common use cases and usage patterns.
+During the preview, the MCP server has two limits per organization, regardless of authentication method:
+
+- **Burst limit:** 60 requests per minute.
+- **Daily quota:** 2,400 requests per [billable server](/docs/accounts/billing) per day, up to 120,000 requests per day.
+
+If you exceed either limit, requests will be rejected until the quota gradually refills over time. These limits may be adjusted as we learn more about common use cases and usage patterns.
 
 ## Available tools
 
