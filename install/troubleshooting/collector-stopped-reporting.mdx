@@ -17,7 +17,7 @@ whoever set up pganalyze, or look at the [installation guide](/docs/install) for
 | --- | --- |
 | Package (deb/rpm) | A systemd service named `pganalyze-collector` on a VM or the database host |
 | Docker | A container started from the `quay.io/pganalyze/collector` image |
-| Kubernetes (including Amazon EKS, Azure AKS, GCP GKS) | A pod created by the collector Deployment |
+| Kubernetes (including Amazon EKS, Azure AKS, Google GKE) | A pod created by the collector Deployment |
 | Amazon ECS | A task in an ECS service, with logs in CloudWatch Logs |
 | Heroku | An app that runs the collector, named like `pganalyze-collector-...` |
 
@@ -67,8 +67,8 @@ common reason. A container with many restarts, or a service in a `failed` state,
 If the collector is running but the logs do not explain the problem, run the collector's test command.
 It connects to the database, collects a snapshot, and reports any problems it finds.
 
-It is easiest to test one of the servers that does not have data reporting by using the `--test-section` switch,
-passing in the name of its section in the configuration file (for example `[server1]` in `/etc/pganalyze-collector.conf`):
+If only some servers stopped reporting, test just those by passing the name of the server's section in the
+configuration file to `--test-section` (for example `[server1]` in `/etc/pganalyze-collector.conf`):
 
 ```bash
 sudo pganalyze-collector --test --test-section=server1
@@ -78,7 +78,9 @@ Add `--verbose` to get more detail about any errors. By default a test also relo
 when it succeeds. Add `--no-reload` if you do not want that.
 
 If you configure the collector with environment variables instead of a configuration file (Docker, Kubernetes,
-ECS and Heroku), there is only one server, so run the test without a section:
+ECS and Heroku), run the test command for your platform. Without `--test-section` it tests every configured server.
+If the configuration holds several servers (for example several sections in `CONFIG_CONTENTS`), add
+`--test-section=<section name>` to test only the one that stopped reporting.
 
 | Installation | Test command |
 | --- | --- |
@@ -96,8 +98,8 @@ Common causes include:
 * **Connection errors** (timeouts, "connection refused", or "no pg_hba.conf entry"): the database
   hostname changed, a firewall or security group no longer allows the collector, or the database
   was moved or failed over.
-* **Database Authentication or Privilege errors**: the pganalyze monitoring user does not have the correct password or `pg_monitor` predefined role.
-* **API key errors**: the API key is wrong, was deleted, or the API_BASE_URL environment variable is not set correctly for pganalyze Enterprise installations.
+* **Database authentication or privilege errors**: the pganalyze monitoring user does not have the correct password or `pg_monitor` predefined role.
+* **API key errors**: the API key is wrong, was deleted, or the `PGA_API_BASE_URL` setting is not correct for [pganalyze Enterprise Server](/docs/enterprise) installations (see the [collector settings](/docs/collector/settings)).
 * **Network errors when sending data**: the collector cannot reach the pganalyze API, for example after a proxy or egress rule change.
 
 ### If the test succeeds
@@ -107,7 +109,7 @@ Make sure the collector is running (step 3), then allow time for data to appear.
 schedule (see [Data collection and snapshot submission frequency](/docs/collector#data-collection-and-snapshot-submission-frequency)):
 
 * **Connection data** (from `pg_stat_activity`) is sent every 10 seconds, so it is the first thing to show up again.
-* **Query statistics and other metrics** are recorded every minute, however, they are processed for display in a full snapshot every 10 minutes (at the 10-minute marks of each hour).
+* **Query statistics and other metrics** are collected every minute, but they are only sent and processed for display in a full snapshot every 10 minutes (at the 10-minute marks of each hour).
 * **The server only shows as healthy ("green") after the next full snapshot** has been received. Seeing connection
   data but no green status for a few minutes is expected.
 
