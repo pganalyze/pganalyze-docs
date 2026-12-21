@@ -10,22 +10,26 @@ apply every time the collector runs, use the [collector settings](/docs/collecto
 For task-oriented examples, see [Running & Testing the Collector](/docs/collector/running). You can also list
 all flags for your installed version with `pganalyze-collector --help`.
 
+<style>{`
+  /* Keep flag names in the first column on one line instead of wrapping at hyphens */
+  .page-content table td:first-child code { white-space: nowrap; }
+`}</style>
+
 ```toc
 ```
 
 ## Testing and verification
 
-Test runs collect data from each configured server (or just one, with `--test-section`). Flags marked as
-combinable with `--test-section` can be used together with it.
+Test runs collect data from each configured server (or just one, with `--test-section`).
 
 | Flag | Description |
 |------|-------------|
 | `--test`, `-t` | Tests data collection (including logs), submits a snapshot to pganalyze, and reloads the collector daemon on success (disable the reload with `--no-reload`). |
-| `--test-section=NAME` | Tests only the config file section `NAME` (a specific server) and skips all other sections without connecting to them. Combines with `--test`, `--test-logs`, `--test-explain`, `--dry-run`, `--dry-run-logs` and the `--generate-*` flags. |
+| `--test-section=NAME` | Tests only the config file section `NAME` (a specific server) and skips all other sections without connecting to them. Combine it with `--test`, `--test-logs`, `--test-explain`, `--dry-run` or `--dry-run-logs`. If no section has that name, the collector exits with an error that lists the available sections. |
 | `--test-logs` | Tests whether log collection works. Does not test privilege dropping for local log collection, use `--test` for that. |
 | `--test-explain` | Tests whether EXPLAIN collection works by issuing a dummy query. Make sure log collection works first. |
-| `--reload` | Reloads the collector daemon that is running on the host, without running a test. |
-| `--no-reload` | Disables the automatic config reload that follows a successful test run. |
+| `--reload` | Reloads the collector daemon that is running on the host. On its own, this does not run a test. Combined with a test or dry run flag, it reloads the daemon after a successful run. |
+| `--no-reload` | Disables the automatic config reload that follows a successful `--test`. Only valid with `--test`, and can't be combined with `--reload`. |
 
 The `NAME` for `--test-section` is the `[section]` name in the `INI` config file, which is not the same as the
 server name shown in the pganalyze app. See [collector settings](/docs/collector/settings).
@@ -54,8 +58,7 @@ permanently, use the corresponding [collector settings](/docs/collector/settings
 
 | Flag | Description |
 |------|-------------|
-| `--no-logs` | Does not collect log data. |
-| `--no-explain` | Does not automatically EXPLAIN slow queries found in the log file. |
+| `--no-logs` | Turns off all log collection, like the `disable_logs` setting. |
 | `--no-system-information` | Does not collect OS-level performance data. |
 | `--no-postgres-relations` | Does not collect Postgres relation information (not recommended). |
 | `--no-postgres-settings` | Does not collect Postgres configuration settings. |
@@ -66,13 +69,12 @@ permanently, use the corresponding [collector settings](/docs/collector/settings
 | Flag | Description |
 |------|-------------|
 | `--discover-log-location` | Tries to discover the location of the Postgres log directory, to help with configuring `db_log_location`. |
-| `--analyze-logfile=PATH` | Analyzes the content of the given log file and outputs debug information about it. Requires `--analyze-logfile-prefix`. |
-| `--analyze-logfile-prefix=PREFIX` | The `log_line_prefix` to use with `--analyze-logfile`. |
-| `--analyze-logfile-tz=TZ` | The `log_timezone` to use with `--analyze-logfile`. Defaults to UTC. |
+| `--analyze-logfile=PATH` | Analyzes the content of the given log file and outputs debug information about it. Requires `--logfile-prefix`. |
+| `--logfile-prefix=PREFIX` | The `log_line_prefix` to use with `--analyze-logfile` or `--filter-logfile`. Before collector 0.77.0, this was `--analyze-logfile-prefix` (and only applied to `--analyze-logfile`). |
+| `--logfile-tz=TZ` | The `log_timezone` to use with `--analyze-logfile` or `--filter-logfile`. Defaults to UTC. Before collector 0.77.0, this was `--analyze-logfile-tz`. |
 | `--analyze-debug-classifications=LIST` | With `--analyze-logfile`, prints detailed information about the given classifications. Takes a comma-separated list of integers, or `all`. |
-| `--filter-logfile=PATH` | Prints the given log file with known secrets replaced, according to `--filter-log-secret`. |
+| `--filter-logfile=PATH` | Prints the given log file with known secrets replaced, according to `--filter-log-secret`. Requires `--logfile-prefix`. |
 | `--filter-log-secret=TYPE` | The type of secrets that `--filter-logfile` replaces. Defaults to `all`. |
-
 
 ## Advanced and internal
 
@@ -82,10 +84,24 @@ See [Profiling the collector](/docs/collector/running#profiling-the-collector) f
 | Flag | Description |
 |------|-------------|
 | `--write-heap-profile` | Writes a Go memory heap profile to `~/pganalyze_collector.mprof` when the daemon receives SIGHUP. |
-| `--trace` | Writes a Go trace file to `~/pganalyze_collector.trace` for a single test run. |
+| `--trace` | Writes a Go trace file to `~/pganalyze_collector.trace` during a test or dry run. Requires `--test`, `--test-logs`, `--test-explain`, `--dry-run` or `--dry-run-logs`. |
 
 ## Other
 
 | Flag | Description |
 |------|-------------|
 | `--version` | Prints the collector version and exits. |
+
+## Combining flags
+
+Starting with collector 0.77.0, the collector checks flag combinations before it starts. If a combination
+does not make sense, it prints an error to stderr and exits with status 2, instead of silently ignoring a flag.
+
+- **Use one mode at a time.** `--test`, `--test-logs`, `--test-explain`, `--dry-run`, `--dry-run-logs`,
+  `--analyze-logfile`, `--filter-logfile`, `--debug-logs` and `--discover-log-location` each select a separate
+  action and can't be combined with each other.
+- **Some flags only apply to certain modes.** For example, `--test-section` and `--trace` need a test or dry
+  run flag, `--no-reload` only works with `--test`, and the `--no-*` collection flags only apply to `--test`,
+  `--dry-run` and the regular daemon. The error message names the modes a flag applies to.
+- **Some flags contradict each other.** `--reload` and `--no-reload` can't be combined, and neither can
+  `--quiet` with `--verbose` or `--very-verbose`.
