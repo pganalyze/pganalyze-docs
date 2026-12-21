@@ -1,5 +1,7 @@
 - mount: install/troubleshooting
   items:
+  - name: Collector stopped reporting
+    href: install/troubleshooting/collector-stopped-reporting
   - name: Collector crashes
     href: install/troubleshooting/collector-crash
   - name: Query text unavailable and reducing memory usage
