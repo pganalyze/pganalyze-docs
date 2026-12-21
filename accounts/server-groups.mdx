@@ -61,6 +61,18 @@ A match rule selects servers by a property. When multiple rules are present, a s
 
 Use `*` as a wildcard. Rules are evaluated on read, so servers added later are picked up automatically.
 
+### Where Tags Come From
+
+The collector reads tags from your cloud provider and sends them with each full snapshot, so changes show up within about 10 minutes. The collector needs permission to read them from your cloud provider.
+
+| Platform | Tags are read from |
+|---|---|
+| Amazon RDS and Aurora | Tags on the DB instance (tags set on an Aurora cluster are not used) |
+| Azure Database for PostgreSQL | Tags on the server resource |
+| Google Cloud SQL and AlloyDB | Labels on the instance (labels set on an AlloyDB cluster are not used), see [Resource tags](/docs/install/google-cloud-sql/03-configure-the-collector-package#resource-tags) |
+
+Other platforms and self-managed servers do not have tags.
+
 ### Explicit Membership
 
 Add individual servers with the server picker. Use Shift-click to select a range, or filter and select all. A server matched by a rule cannot also be an explicit member.
